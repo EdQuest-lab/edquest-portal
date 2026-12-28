@@ -141,11 +141,13 @@
   .teacher h2{color:#fff}
   .teacher .sec-head p{color:#c9dcee}
   .teacher .cards .card{border-color:transparent}
-  .teacher .voice-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:18px}
+  .voice-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+  .teacher .voice-grid{margin-top:18px}
   .voice-card{background:#fff; border-radius:20px; padding:22px; display:flex; flex-direction:column}
+  .voice-home .voice-card{border:2px solid var(--line)}
   .voice-card h3{font-size:20px; margin-bottom:8px}
   .voice-card p{margin:0 0 14px; font-size:15.5px; flex:1}
-  .voice-card .play{align-self:flex-start}
+  .voice-card .play{align-self:flex-start; padding:12px 28px; font-size:17px; text-align:center}
 
   /* FAQ・運営 */
   .faq-list{display:grid; gap:12px}
@@ -180,7 +182,7 @@
     .coco-box{order:-1}
     .coco-box img{width:132px}
     .coco-box figcaption{display:none}
-    .steps,.cards,.teacher .voice-grid{grid-template-columns:1fr}
+    .steps,.cards,.voice-grid{grid-template-columns:1fr}
     .steps{gap:26px}
     .card{gap:14px; padding:18px}
     .card .icon,.card .mono{width:82px; height:82px; border-radius:18px}
@@ -295,6 +297,26 @@
         <li>パソコンではブックマーク（Ctrl+D / ⌘+D）でもOKです。</li>
       </ul>
       <p class="note">Instagram・Threads（@edquest.studio）のプロフィールのリンクからも、いつでも戻ってこられます。</p>
+    </div>
+  </section>
+
+  <section class="voice-home" id="voice" aria-labelledby="voice-h">
+    <div class="sec-head">
+      <div class="rule"></div>
+      <h2 id="voice-h">声を聞かせてください</h2>
+      <p>「こんなアプリがほしい」「ここでつまずいている」という声が、次のアプリづくりの材料になります。</p>
+    </div>
+    <div class="voice-grid">
+      <div class="voice-card">
+        <h3>こんなアプリがほしい</h3>
+        <p>学習のつまずき・困りごとを募集しています。名前もメールアドレスも不要で、立場・学年・教科・困りごとだけを書けば送れます。</p>
+        <a class="play" href="https://docs.google.com/forms/d/e/1FAIpQLSfev9JfR4hGWNB4iRqp0mPAa5HvEtiD-NvVTlhrtjnfuRhnpw/viewform" target="_blank" rel="noopener">つまずき・困りごとを送る</a>
+      </div>
+      <div class="voice-card">
+        <h3>お問い合わせ</h3>
+        <p>アプリの使い方や不具合、ご意見・ご感想はこちらから。保護者の方も先生方も、お気軽にどうぞ。</p>
+        <a class="play" href="https://docs.google.com/forms/d/e/1FAIpQLSdoRqNwej8tgEinjUEIppIsYQO9S5_PDcx_TUrfndTooSjN1Q/viewform" target="_blank" rel="noopener">お問い合わせフォームを開く</a>
+      </div>
     </div>
   </section>
 
