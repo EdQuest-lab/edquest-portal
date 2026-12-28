@@ -235,15 +235,23 @@
     .cta-row .btn{min-height:48px; padding:10px 22px; font-size:16px}
     .small-links{grid-column:1/-1; margin-top:6px; font-size:13px; gap:0 16px}
     .small-links a{padding:6px 2px}
-    .filter-box{padding:16px}
-    .chip{padding:8px 16px; min-height:44px; font-size:16px}
+    /* 絞り込み：学年と教科を分け、それぞれ1行で横スクロール */
+    .filter-box{padding:14px 0 14px 16px; margin-bottom:16px}
+    .filter-row{flex-wrap:nowrap; gap:10px; margin-bottom:10px}
+    .filter-label{width:auto; flex:none; font-size:16px}
+    #grade-chips,#subject-chips{flex:1 1 auto; min-width:0; flex-wrap:nowrap; gap:8px;
+      overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;
+      padding:2px 16px 2px 2px; scroll-snap-type:x proximity}
+    #grade-chips::-webkit-scrollbar,#subject-chips::-webkit-scrollbar{display:none}
+    .chip{flex:none; white-space:nowrap; scroll-snap-align:start;
+      padding:8px 16px; min-height:44px; font-size:16px}
+    .result-line{margin-top:8px; padding-top:10px; padding-right:16px}
     .card .play,.card .how-btn{min-height:50px; padding:10px 22px; font-size:16px}
     .steps,.cards,.voice-grid{grid-template-columns:1fr}
     .steps{gap:26px}
     .card{gap:14px; padding:18px}
     .card .icon,.card .mono{width:82px; height:82px; border-radius:18px}
     .card .mono{font-size:36px}
-    .filter-label{width:100%}
     .btn{flex:1 1 auto}
     .guide-banner .btn{margin-left:0; width:100%}
     .sns-links{margin-left:0}
@@ -569,6 +577,7 @@
 
   function renderChips() {
     var gradeBox = document.getElementById("grade-chips");
+    var gradeScroll = gradeBox.scrollLeft; // 横スクロール位置を保つ
     gradeBox.innerHTML = "";
     gradeBox.appendChild(makeChip("すべて", selectedGrade === 0, function () {
       selectedGrade = 0; renderAll();
@@ -581,13 +590,17 @@
       })(g);
     }
 
+    gradeBox.scrollLeft = gradeScroll;
+
     var subjectBox = document.getElementById("subject-chips");
+    var subjectScroll = subjectBox.scrollLeft;
     subjectBox.innerHTML = "";
     ["すべて", "算数", "国語", "その他"].forEach(function (s) {
       subjectBox.appendChild(makeChip(s, selectedSubject === s, function () {
         selectedSubject = s; renderAll();
       }, "subject"));
     });
+    subjectBox.scrollLeft = subjectScroll;
   }
 
   function cardHTML(app, isTeacher) {
@@ -708,6 +721,8 @@
     selectedGrade = 0;
     selectedSubject = "すべて";
     renderAll();
+    document.getElementById("grade-chips").scrollLeft = 0;
+    document.getElementById("subject-chips").scrollLeft = 0;
   });
 
   renderAll();
