@@ -53,6 +53,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+<script>
+  // 登場アニメーションは、画面に入ったときに初めて再生する。
+  // その準備（js-io）を描画前に付け、画面外の要素が先に動き終わらないようにする。
+  // IntersectionObserverが使えない環境と、動きを減らす設定では付けず、最初から表示する。
+  if ("IntersectionObserver" in window &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("js-io");
+  }
+</script>
 <style>
   :root{
     --navy:#073869; --teal:#1099A8; --gold:#F0B10D; --cream:#FFF6E4;
@@ -238,6 +247,107 @@
   footer nav a:hover{text-decoration:underline}
   footer .copy{width:100%}
 
+  /* ---------- モーション（UIモーション8選をお手本に、素のCSS/JSで再現） ----------
+     Motion相当: ヒーローの段階登場とカードのずらし登場
+     Magic UI相当: 「あそぶ」ボタンの光の走りとカードの小さな反応
+     Animate UI相当: チップ選択のポップ、FAQ・モーダルの開閉
+     React Bits相当: 見出しの金マーカー1か所だけ
+     緩急はBézier Easing相当のcubic-bezierで統一 */
+  :root{
+    --ease-out:cubic-bezier(.22,1,.36,1);
+    --ease-spring:cubic-bezier(.34,1.4,.64,1);
+  }
+  @keyframes rise-in{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+  @keyframes coco-bob{from{transform:scaleX(-1) translateY(0)}
+    to{transform:scaleX(-1) translateY(-5px)}}
+  @keyframes hl-sweep{from{background-size:0% 100%} to{background-size:100% 100%}}
+  @keyframes card-in{from{opacity:0; transform:translateY(12px) scale(.99)}
+    to{opacity:1; transform:none}}
+  @keyframes chip-pop{0%{transform:scale(1)} 45%{transform:scale(1.07)} 100%{transform:scale(1)}}
+  @keyframes shine-sweep{from{transform:translateX(-160%) skewX(-18deg)}
+    to{transform:translateX(320%) skewX(-18deg)}}
+  @keyframes fade-in{from{opacity:0} to{opacity:1}}
+  @keyframes pop-in{from{opacity:0; transform:translateY(16px) scale(.97)}
+    to{opacity:1; transform:none}}
+  @keyframes page-in{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+
+  /* 登場は画面に入ったときだけ再生する（IntersectionObserverが .inview を付ける）。
+     画面外の要素は隠れたまま待つので、スクロールして見えた瞬間に反応する。
+     js-io が付かない環境（未対応・動きを減らす設定）では最初から表示される。 */
+  .js-io :is(.logo,.hero h1,.hero-sub,.facts,.cta-row,.small-links,.coco-box,
+    .sec-head,.filter-box,.card,.guide-banner,.step,.home-panel,
+    .voice-card,details.faq,.about-line,.empty){opacity:0}
+  .js-io :is(.logo,.hero h1,.hero-sub,.facts,.cta-row,.small-links,.coco-box,
+    .sec-head,.filter-box,.card,.guide-banner,.step,.home-panel,
+    .voice-card,details.faq,.about-line,.empty).inview{
+    opacity:1; animation:rise-in .55s var(--ease-out) var(--d,0ms) backwards}
+  .js-io .cards .card.inview{animation-name:card-in; animation-duration:.45s}
+  @media print{
+    .js-io :is(.logo,.hero h1,.hero-sub,.facts,.cta-row,.small-links,.coco-box,
+      .sec-head,.filter-box,.card,.guide-banner,.step,.home-panel,
+      .voice-card,details.faq,.about-line,.empty){opacity:1 !important; animation:none !important}
+  }
+
+  /* ヒーロー：主役→補足→行動の順に、短くずらして登場（画面に入ってから） */
+  .logo{--d:0ms}
+  .hero h1{--d:80ms}
+  .hero-sub{--d:160ms}
+  .facts{--d:240ms}
+  .cta-row{--d:320ms}
+  .small-links{--d:400ms}
+  .coco-box{--d:150ms}
+  .filter-box{--d:80ms}
+  .coco-box img{animation:coco-bob 3.2s ease-in-out 1.1s infinite alternate}
+  .js-io .coco-box:not(.inview) img{animation-play-state:paused}
+  /* 見出しの見せ場は金マーカーが引かれる動き1か所だけ。見出しが見えてから引く */
+  .hero h1 .hl{background-repeat:no-repeat; background-position:left bottom}
+  .js-io .hero h1 .hl{background-size:0% 100%}
+  .js-io .hero h1.inview .hl{animation:hl-sweep .7s var(--ease-out) .55s both}
+
+  /* カード：画面に入ったものから少しずつずれて登場、触れると小さく反応 */
+  .card{transition:transform .25s var(--ease-out), box-shadow .25s var(--ease-out),
+      border-color .25s var(--ease-out)}
+  .card .icon{transition:transform .3s var(--ease-out)}
+  @media (hover:hover){
+    .card:hover{transform:translateY(-3px); border-color:#bfe3e8;
+      box-shadow:0 10px 24px rgba(7,56,105,.10)}
+    .card:hover .icon{transform:scale(1.04) rotate(-1deg)}
+  }
+
+  /* 「あそぶ」と主ボタン：光が走る小さな反応、押すと沈む */
+  .play,.btn-primary{position:relative; overflow:hidden;
+    transition:transform .15s var(--ease-out), box-shadow .15s var(--ease-out)}
+  .play::after,.btn-primary::after{content:""; position:absolute; top:0; bottom:0; left:0;
+    width:45%; pointer-events:none;
+    background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);
+    transform:translateX(-160%) skewX(-18deg)}
+  /* ボタンが画面に入った瞬間に一度だけ光が走る（.shine-run は表示時に付く） */
+  .play.shine-run::after{animation:shine-sweep .65s var(--ease-out) .3s backwards}
+  .btn-primary.shine-run::after{animation:shine-sweep .65s var(--ease-out) .55s backwards}
+  @media (hover:hover){
+    .play:hover::after,.btn-primary:hover::after{
+      transform:translateX(320%) skewX(-18deg); transition:transform .6s var(--ease-out)}
+  }
+  .play:focus-visible::after,.btn-primary:focus-visible::after{
+    transform:translateX(320%) skewX(-18deg); transition:transform .6s var(--ease-out)}
+  .play:active{transform:translateY(2px) scale(.98)}
+  .how-btn{transition:transform .15s var(--ease-out), background .15s var(--ease-out)}
+  @media (hover:hover){ .how-btn:hover{background:var(--gold-soft)} }
+
+  /* 学年・教科チップ：選んだものがぽんっと反応する */
+  .chip{transition:background .2s var(--ease-out), color .2s var(--ease-out),
+    border-color .2s var(--ease-out), transform .2s var(--ease-out)}
+  @media (hover:hover){ .chip:hover{border-color:var(--teal); transform:translateY(-1px)} }
+  /* ポップは押したチップだけ（初期表示や再描画では動かさない） */
+  .chip.pop{animation:chip-pop .32s var(--ease-spring)}
+
+  /* モーダルとページ切替の開閉 */
+  .modal-backdrop{animation:fade-in .25s var(--ease-out)}
+  .modal-panel{animation:pop-in .35s var(--ease-out)}
+  .modal-backdrop.closing{animation:fade-in .18s var(--ease-out) reverse both}
+  .modal-backdrop.closing .modal-panel{animation:pop-in .18s var(--ease-out) reverse both}
+  .page-enter{animation:page-in .4s var(--ease-out)}
+
   @media (max-width:760px){
     body{font-size:16px}
     .hero-inner{grid-template-columns:minmax(0,1fr) 76px; gap:8px 12px; padding:16px 20px 22px}
@@ -264,7 +374,7 @@
     .filter-label{width:auto; flex:none; font-size:16px}
     #grade-chips,#subject-chips{flex:1 1 auto; min-width:0; flex-wrap:nowrap; gap:8px;
       overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;
-      padding:2px 16px 2px 2px; scroll-snap-type:x proximity}
+      padding:5px 16px 5px 2px; scroll-snap-type:x proximity}
     #grade-chips::-webkit-scrollbar,#subject-chips::-webkit-scrollbar{display:none}
     .chip{flex:none; white-space:nowrap; scroll-snap-align:start;
       padding:8px 16px; min-height:44px; font-size:16px}
@@ -306,7 +416,8 @@
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    *{transition:none !important}
+    *{transition:none !important; animation:none !important}
+    .hero h1 .hl{background-size:100% 100%}
   }
 </style>
 </head>
@@ -611,17 +722,17 @@
     return b;
   }
 
-  function renderChips() {
+  function renderChips(popGroup) {
     var gradeBox = document.getElementById("grade-chips");
     var gradeScroll = gradeBox.scrollLeft; // 横スクロール位置を保つ
     gradeBox.innerHTML = "";
     gradeBox.appendChild(makeChip("すべて", selectedGrade === 0, function () {
-      selectedGrade = 0; renderAll();
+      selectedGrade = 0; renderAll("grade");
     }));
     for (var g = 1; g <= 6; g++) {
       (function (grade) {
         gradeBox.appendChild(makeChip(grade + "年生", selectedGrade === grade, function () {
-          selectedGrade = grade; renderAll();
+          selectedGrade = grade; renderAll("grade");
         }));
       })(g);
     }
@@ -633,10 +744,17 @@
     subjectBox.innerHTML = "";
     ["すべて", "算数", "国語", "その他"].forEach(function (s) {
       subjectBox.appendChild(makeChip(s, selectedSubject === s, function () {
-        selectedSubject = s; renderAll();
+        selectedSubject = s; renderAll("subject");
       }, "subject"));
     });
     subjectBox.scrollLeft = subjectScroll;
+
+    // ポップは今押したグループの選択中チップだけ。初期表示では動かさない
+    if (popGroup) {
+      var box = popGroup === "grade" ? gradeBox : subjectBox;
+      var pressed = box.querySelector('.chip[aria-pressed="true"]');
+      if (pressed) pressed.classList.add("pop");
+    }
   }
 
   function cardHTML(app, isTeacher) {
@@ -668,12 +786,15 @@
 
     var box = document.getElementById("app-cards");
     box.innerHTML = "";
-    list.forEach(function (app) {
+    list.forEach(function (app, i) {
       var card = document.createElement("article");
       card.className = "card";
+      // 画面に入ったものから少しずつずれて登場（画面外のカードは入るまで待つ）
+      card.style.setProperty("--d", Math.min(i, 5) * 60 + "ms");
       card.innerHTML = cardHTML(app, false);
       box.appendChild(card);
     });
+    observeWithin(box);
 
     var empty = document.getElementById("empty-box");
     empty.hidden = list.length > 0;
@@ -696,16 +817,18 @@
   function renderTeacher() {
     var box = document.getElementById("teacher-cards");
     box.innerHTML = "";
-    TEACHER_APPS.forEach(function (app) {
+    TEACHER_APPS.forEach(function (app, i) {
       var card = document.createElement("article");
       card.className = "card";
+      card.style.setProperty("--d", i * 60 + "ms");
       card.innerHTML = cardHTML(app, true);
       box.appendChild(card);
     });
+    observeWithin(box);
   }
 
-  function renderAll() {
-    renderChips();
+  function renderAll(popGroup) {
+    renderChips(popGroup);
     renderApps();
   }
 
@@ -728,15 +851,24 @@
       points.appendChild(li);
     });
     document.getElementById("how-play").href = app.url;
+    howModal.classList.remove("closing");
     howModal.hidden = false;
     document.body.style.overflow = "hidden";
     document.getElementById("how-close").focus();
   }
 
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   function closeHow() {
-    howModal.hidden = true;
-    document.body.style.overflow = "";
-    if (lastHowButton) lastHowButton.focus();
+    if (howModal.hidden || howModal.classList.contains("closing")) return;
+    var finish = function () {
+      howModal.hidden = true;
+      howModal.classList.remove("closing");
+      document.body.style.overflow = "";
+      if (lastHowButton) lastHowButton.focus();
+    };
+    if (reduceMotion.matches) { finish(); return; }
+    howModal.classList.add("closing"); // 閉じるときも小さく引いてから消える
+    setTimeout(finish, 180);
   }
 
   document.getElementById("app-cards").addEventListener("click", function (e) {
@@ -761,15 +893,95 @@
     document.getElementById("subject-chips").scrollLeft = 0;
   });
 
+  // ===== 画面に入ったときに初めて反応させる =====
+  // 登場アニメーションとボタンの光は、要素が画面に入るまで再生しない。
+  // すでに画面内にある要素は、読み込み直後に自然に再生される。
+  var revealObserver = null;
+  var shineObserver = null;
+  if (document.documentElement.classList.contains("js-io")) {
+    revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("inview");
+        revealObserver.unobserve(entry.target); // 一度見えたら繰り返さない
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
+
+    shineObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("shine-run");
+        shineObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.6, rootMargin: "0px 0px -4% 0px" });
+  }
+
+  // 絞り込みなどで作り直されたカードと、その中のボタンを監視に加える
+  function observeWithin(root) {
+    if (!revealObserver) return;
+    root.querySelectorAll(".card").forEach(function (el) { revealObserver.observe(el); });
+    root.querySelectorAll(".play").forEach(function (el) { shineObserver.observe(el); });
+  }
+
+  if (revealObserver) {
+    // 並んだ要素は少しずつずらして登場させる
+    [".steps .step", ".voice-grid .voice-card", ".faq-list details.faq"].forEach(function (sel) {
+      document.querySelectorAll(sel).forEach(function (el, i) {
+        el.style.setProperty("--d", Math.min(i, 4) * 70 + "ms");
+      });
+    });
+    document.querySelectorAll(
+      ".logo,.hero h1,.hero-sub,.facts,.cta-row,.small-links,.coco-box," +
+      ".sec-head,.filter-box,.guide-banner,.step,.home-panel," +
+      ".voice-card,details.faq,.about-line,.empty"
+    ).forEach(function (el) { revealObserver.observe(el); });
+    document.querySelectorAll(".btn-primary,.voice-card .play").forEach(function (el) {
+      shineObserver.observe(el);
+    });
+  }
+
   renderAll();
   renderTeacher();
 
+  // ===== FAQの開閉（Animate UI相当：高さがなめらかに伸縮する） =====
+  document.querySelectorAll("details.faq").forEach(function (details) {
+    var summary = details.querySelector("summary");
+    summary.addEventListener("click", function (e) {
+      if (reduceMotion.matches || details.dataset.animating) return;
+      e.preventDefault();
+      details.dataset.animating = "1";
+      var start = details.offsetHeight;
+      var opening = !details.open;
+      if (opening) details.open = true;
+      var end = opening ? details.offsetHeight : summary.offsetHeight + 8;
+      details.style.overflow = "hidden";
+      var anim = details.animate(
+        [{ height: start + "px" }, { height: end + "px" }],
+        { duration: 280, easing: "cubic-bezier(.22,1,.36,1)" }
+      );
+      anim.onfinish = anim.oncancel = function () {
+        if (!opening) details.open = false;
+        details.style.overflow = "";
+        delete details.dataset.animating;
+      };
+    });
+  });
+
   // ===== ページ切替（トップ／保護者・先生の方へ） =====
+  var prevTeacher = null;
   function showPage() {
     var teacher = location.hash === "#teacher";
     document.getElementById("hero").hidden = teacher;
     document.getElementById("page-top").hidden = teacher;
     document.getElementById("page-teacher").hidden = !teacher;
+    if (prevTeacher !== null && prevTeacher !== teacher) {
+      // トップ⇄先生ページの切替だけ、ふわっと入る（初回表示・ページ内移動では動かさない）
+      var shown = document.getElementById(teacher ? "page-teacher" : "page-top");
+      shown.classList.remove("page-enter");
+      void shown.offsetWidth; // アニメーションを最初から再生する
+      shown.classList.add("page-enter");
+    }
+    prevTeacher = teacher;
     document.title = teacher
       ? "保護者・先生の方へ｜EdQuest"
       : "EdQuest｜遊んで楽しく学べる小学生向け学習ポータル";
